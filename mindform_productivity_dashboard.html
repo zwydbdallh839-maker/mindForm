@@ -1,0 +1,211 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MindForm Productivity Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="mindform_productivity_dashboard.css" />
+</head>
+<body>
+  <div class="shell" id="app" data-theme="Midnight">
+    <section class="board-wrap">
+      <div class="board">
+        <div class="board-topbar">
+          <div class="mini-brand">
+            <div class="mini-mark" aria-hidden="true"><span></span></div>
+            <div class="mini-copy">
+              <strong>MindForm</strong>
+              <span>Productivity Dashboard</span>
+            </div>
+          </div>
+          <div class="board-title">
+            <h2>Habit tracker sheet</h2>
+            <p>Spreadsheet feel, dashboard speed, and editable theme presets.</p>
+          </div>
+          <div class="toolbar-group">
+            <div class="month-chip" id="month-control">
+              <button class="iconless" onclick="changeMonth(-1)" aria-label="Previous month" type="button">&#8249;</button>
+              <span id="month-label">Month</span>
+              <button class="iconless" onclick="changeMonth(1)" aria-label="Next month" type="button">&#8250;</button>
+            </div>
+            <div class="date-chip" id="daily-date-chip">
+              <span>Today</span>
+              <strong id="daily-date-text"></strong>
+            </div>
+            <div class="range-tabs" role="tablist" aria-label="Range selector">
+              <button class="range-tab active" data-range="month" onclick="setRange('month', this)">Month</button>
+              <button class="range-tab" data-range="week" onclick="setRange('week', this)">Week</button>
+              <button class="range-tab" data-range="day" onclick="setRange('day', this)">Day</button>
+            </div>
+            <button class="pill" onclick="resetTheme()">Reset</button>
+            <button class="pill" onclick="openAddHabit()">+ New habit</button>
+            <button class="pill primary" onclick="scrollToMatrix()">Open sheet</button>
+          </div>
+        </div>
+
+        <div class="board-grid">
+          <div class="main-column">
+            <section class="panel">
+              <div class="panel-header">
+                <h3>Summary</h3>
+                <div class="meta" id="completion-label">0% complete</div>
+              </div>
+              <div class="stats-grid" style="padding: 18px;">
+                <div class="panel metric">
+                  <div class="metric-label">Overall goal</div>
+                  <div class="metric-value" id="stat-goal">372</div>
+                  <div class="metric-sub">Completions this month</div>
+                </div>
+                <div class="panel metric">
+                  <div class="metric-label">Completed</div>
+                  <div class="metric-value metric-accent" id="stat-done">0</div>
+                  <div class="metric-sub">Check-ins logged</div>
+                </div>
+                <div class="panel metric">
+                  <div class="metric-label">Remaining</div>
+                  <div class="metric-value metric-warn" id="stat-left">372</div>
+                  <div class="metric-sub">Still left to finish</div>
+                </div>
+                <div class="panel metric">
+                  <div class="metric-label">Best streak</div>
+                  <div class="metric-value" style="color: var(--accent);" id="stat-streak">0</div>
+                  <div class="metric-sub">Days in a row</div>
+                </div>
+              </div>
+            </section>
+
+            <div class="chart-grid">
+              <section class="panel chart-box">
+                <div class="panel-header">
+                  <h3>Daily Progress</h3>
+                  <div class="meta">This month</div>
+                </div>
+                <div class="chart-frame chart-canvas tall">
+                  <canvas id="dailyChart" aria-label="Daily progress chart"></canvas>
+                </div>
+              </section>
+
+              <section class="panel chart-box">
+                <div class="panel-header">
+                  <h3>Weekly Progress</h3>
+                  <div class="meta">The last 4 weeks</div>
+                </div>
+                <div class="chart-frame chart-canvas tall">
+                  <canvas id="weeklyChart" aria-label="Weekly progress chart"></canvas>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel matrix-card" id="matrix-anchor">
+              <div class="panel-header">
+                <h3>My Habits</h3>
+                <div class="meta">
+                  <span id="xp-badge">XP 2,340</span>
+                </div>
+              </div>
+              <div class="matrix-scroll">
+                <table class="habit-table" id="habit-table">
+                  <thead id="habit-thead"></thead>
+                  <tbody id="habit-tbody"></tbody>
+                </table>
+              </div>
+              <div class="add-form" id="add-form">
+                <input id="habit-name-input" placeholder="Habit name..." />
+                <button class="pill primary" onclick="saveHabit()">Add habit</button>
+                <button class="pill" onclick="closeAddHabit()">Cancel</button>
+                <div style="width:100%;">
+                  <div class="emoji-row" id="emoji-pick"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel support-panel">
+            <div class="panel-header">
+              <h3>Control center</h3>
+              <div class="meta">All tools in one place</div>
+            </div>
+            <div class="support-grid">
+              <section class="support-card goal-ring">
+                <div class="support-title">Overall score</div>
+                <div class="ring" id="goal-ring">
+                  <div class="ring-label">
+                    <div class="ring-value" id="goal-value">0%</div>
+                    <div class="ring-sub">Complete</div>
+                  </div>
+                </div>
+                <div class="meta" id="score-label" style="text-align:center;">0%</div>
+                <div class="theme-row" style="justify-content:center; margin-top:4px;">
+                  <label class="pill" style="gap:10px;">
+                    Theme
+                    <input type="color" id="accent-picker" aria-label="Pick theme color" style="width:28px;height:28px;padding:0;border:0;background:transparent;cursor:pointer;" />
+                  </label>
+                  <label class="pill" style="gap:10px;">
+                    Background
+                    <input type="color" id="bg-picker" aria-label="Pick background color" style="width:28px;height:28px;padding:0;border:0;background:transparent;cursor:pointer;" />
+                  </label>
+                  <button class="pill" id="dark-toggle" onclick="toggleDarkMode()">Dark mode</button>
+                </div>
+              </section>
+
+              <section class="support-card">
+                <div class="support-title">Timer</div>
+                <div class="timer-pane">
+                  <div class="timer-display" id="timer-display">00:25:00</div>
+                  <div class="timer-sub">hours / minutes / seconds</div>
+                  <div class="timer-actions">
+                    <button class="pill primary" id="timer-btn" onclick="toggleTimer()">Start</button>
+                    <div class="timer-custom" aria-label="Custom timer">
+                      <div class="timer-segment">
+                        <span>H</span>
+                        <input id="timer-hours" class="timer-field" type="number" min="0" max="23" value="0" aria-label="Set timer hours" />
+                      </div>
+                      <div class="timer-segment">
+                        <span>M</span>
+                        <input id="timer-minutes" class="timer-field" type="number" min="0" max="59" value="25" aria-label="Set timer minutes" />
+                      </div>
+                      <div class="timer-segment">
+                        <span>S</span>
+                        <input id="timer-seconds" class="timer-field" type="number" min="0" max="59" value="0" aria-label="Set timer seconds" />
+                      </div>
+                    </div>
+                    <button class="pill" id="timer-apply-btn" type="button">Apply</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="support-card">
+                <div class="support-title">Analysis</div>
+                <div class="list" id="analysis-list"></div>
+              </section>
+
+              <section class="support-card">
+                <div class="support-title">Top habits</div>
+                <div class="list" id="top-habits-list"></div>
+              </section>
+
+              <section class="support-card span-2">
+                <div class="support-title">Daily note</div>
+                <div class="note-area">
+                  <textarea id="daily-note" placeholder="Write your note for today..."></textarea>
+                </div>
+              </section>
+            </div>
+          </section>
+        </div>
+
+        <div class="footer-note">
+          Tip: switch the theme in the right panel or use the accent picker to match your preferred style. All settings stay in localStorage.
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="mindform_productivity_dashboard.js"></script>
+</body>
+</html>
+
+
